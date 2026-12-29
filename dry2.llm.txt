@@ -275,7 +275,7 @@ Modal dialogs and slide-out drawers with HTMX integration, built with vanilla Ja
 - `url` (string): AJAX content URL (loaded via HTMX)
 - `mode` (string): 'dialog' (default) or 'drawer'
 - `direction` (string): 'left', 'right', 'top', 'bottom' (drawer only, default: 'right')
-- `button-class` (string): CSS classes for trigger button
+- `button-class` (string): CSS classes for the trigger (`<button type="button">`, not an `<a href="#">`)
 - `dialog-class` (string): CSS classes for dialog container
 - `drawer-class` (string): CSS classes for drawer container (drawer mode only)
 - `trigger-id` (string): Custom ID for trigger element
@@ -304,7 +304,65 @@ dialog.addEventListener('dialog:open', () => {
 });
 ```
 
-### 11. QR Component (`<dry-qr>`)
+**Modular build:** `npm run build:dialog` → `dist/dry2-dialog.min.js` (`dry-dialog` only). Load after `dist/dry2-dropdown.min.js` so `BaseElement` is already defined. Do not ship the full `dist/dry2.min.js` into HTMX/Stripe apps.
+
+### 11. Dropdown Component (`<dry-dropdown>`)
+
+Progressive light-DOM action menu for row ⋯ menus. No Shadow DOM: trigger and menu items stay real nodes so HTMX `hx-*` attributes and nested forms keep working.
+
+**Basic Usage:**
+```html
+<dry-dropdown align="end" bottom-inset-selector=".mobile-bottom-nav" focus-fallback="#main">
+    <button slot="trigger" type="button" aria-label="More actions">⋯</button>
+    <div slot="menu" role="menu">
+        <a role="menuitem" href="/docs/42">View</a>
+        <button type="button" role="menuitem">Edit</button>
+        <form hx-post="/docs/42/delete">
+            <button type="submit" role="menuitem">Delete</button>
+        </form>
+    </div>
+</dry-dropdown>
+```
+
+**Properties:**
+- `align` (string): `end` (default) right-aligns the menu with the trigger; `start` left-aligns
+- `bottom-inset-selector` (string): selector for a fixed bottom nav; its top is the visible viewport bottom
+- `focus-fallback` (string): focus target if the trigger is gone on close (default `#main`, then `document.body`)
+
+**CSS custom properties:**
+- `--dry-dropdown-bg` (falls back to `--stem-color-bg-surface`)
+- `--dry-dropdown-fg` (falls back to `--stem-color-text-base`)
+- `--dry-dropdown-border` (falls back to `--stem-color-border-base`)
+- `--dry-dropdown-shadow` (Dockl: `0 10px 15px rgb(0 0 0 / 0.1)`)
+- `--dry-dropdown-item-padding` (default `0.5rem 0.75rem`)
+- `--dry-dropdown-focus-ring` (outline shorthand; default `2px solid var(--stem-color-primary)`)
+- `--dry-dropdown-min-width` (default `10rem`)
+- `--dry-dropdown-bottom-inset`
+- `--dry-dropdown-z-index` (default `200`)
+
+Item styles use `:where()` so host classes (e.g. `.row-menu-item.is-danger`) override padding and color. Dark mode follows stem tokens, `prefers-color-scheme: dark`, and `.dark`.
+
+**Events:**
+- `dry-dropdown:open`
+- `dry-dropdown:close`
+
+**JavaScript API:**
+```javascript
+const menu = document.querySelector('dry-dropdown');
+menu.open();
+menu.close();
+menu.toggle();
+menu.addEventListener('dry-dropdown:open', () => {});
+menu.addEventListener('dry-dropdown:close', () => {});
+```
+
+**A11y:** On connect and slot change, links/buttons get `role="menuitem"` (existing roles are preserved) and `tabindex="-1"` (roving). Wrapping `<form>` elements get `role="none"` so axe `aria-required-children` passes. Arrow Up/Down wrap; Home/End jump to first/last; Escape closes and focuses the trigger. Tab from an open menu closes it and focuses the next visible tabbable after the trigger (skips `display:none`, `visibility:hidden`, `[hidden]`, `inert`, disabled, zero-size, and hidden ancestors); if none, focuses the trigger. Shift+Tab closes and returns focus to the trigger.
+
+**Modular build:** `npm run build` or `npm run build:dropdown` → `dist/dry2-dropdown.min.js` (BaseElement + dry-dropdown only). Pair with `npm run build:dialog` → `dist/dry2-dialog.min.js` (`dry-dialog` only; load after the dropdown subset). Do not ship the full `dist/dry2.min.js` into HTMX/Stripe apps; that bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes.
+
+**Placement:** `position:fixed`, 4px below the trigger, flip to the side with more room, 8px clamp to the visible viewport (bottom nav counts), cap `max-height` and scroll internally rather than covering the trigger.
+
+### 12. QR Component (`<dry-qr>`)
 
 QR code generation with customizable size and styling.
 
@@ -317,7 +375,7 @@ QR code generation with customizable size and styling.
 - `data` (string): Data to encode in QR code
 - `size` (number): QR code size in pixels
 
-### 12. Select Component (`<dry-select>`)
+### 13. Select Component (`<dry-select>`)
 
 Enhanced select dropdowns with search and multi-select functionality using native JavaScript.
 
@@ -344,7 +402,7 @@ Enhanced select dropdowns with search and multi-select functionality using nativ
 - `search-placeholder` (string): Search input placeholder
 - `selected` (attribute): Mark option as pre-selected
 
-### 13. Stat Component (`<dry-stat>`)
+### 14. Stat Component (`<dry-stat>`)
 
 Metrics and statistics display with trend indicators and formatting.
 
@@ -364,7 +422,7 @@ Metrics and statistics display with trend indicators and formatting.
 - `currency` (string): Currency code for currency type
 - `decimal-places` (number): Number of decimal places
 
-### 14. Tabs Component (`<dry-tabs>`)
+### 15. Tabs Component (`<dry-tabs>`)
 
 Tabbed content organization with multiple styling variants.
 
@@ -385,7 +443,7 @@ Tabbed content organization with multiple styling variants.
 - `id` (string): Unique identifier for tab-item
 - `title` (string): Tab label text
 
-### 15. Timeline Component (`<timeline-component>`)
+### 16. Timeline Component (`<timeline-component>`)
 
 Chronological event display with customizable styling and icons.
 
@@ -407,7 +465,7 @@ Chronological event display with customizable styling and icons.
 - `variant` (string): 'success', 'error', 'warning', 'info'
 - `icon` (string): Custom SVG icon HTML
 
-### 16. Toast Component (`<dry-toast>`)
+### 17. Toast Component (`<dry-toast>`)
 
 Notification messages with positioning and auto-dismiss functionality.
 
@@ -434,7 +492,7 @@ Toast.error('Error message');
 Toast.info('Message', { position: 'top-center', duration: 5000 });
 ```
 
-### 17. Toggle Switch Component (`<toggle-switch>`)
+### 18. Toggle Switch Component (`<toggle-switch>`)
 
 Binary state switches with custom styling and accessibility support using vanilla JavaScript.
 
@@ -467,7 +525,7 @@ toggle.addEventListener('toggle:change', (e) => {
 });
 ```
 
-### 18. Component Builder (`<dry-component-builder>`)
+### 19. Component Builder (`<dry-component-builder>`)
 
 Interactive component builder for creating live component demonstrations with property controls.
 
@@ -693,7 +751,7 @@ class MyComponent extends BaseElement {
    - Clean up listeners when removing components
 
 4. **Performance**: 
-   - Components render asynchronously with setTimeout(0)
+   - First render is synchronous when children already exist (upgrade after parse). A `rendered` promise and `dry:rendered` event fire when ready. Defer one macrotask only while `document.readyState === 'loading'` and the element has no children yet (HTML parser opening-tag case).
    - Use MutationObserver sparingly
    - Leverage event delegation for dynamic content
    - Avoid excessive re-renders by batching state updates

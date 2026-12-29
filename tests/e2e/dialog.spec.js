@@ -16,7 +16,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should open modal dialog and load HTMX content', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Dialog")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Dialog")').first().click();
 
     const dialog = page.locator('dry-dialog dialog[open]').first();
     await expect(dialog).toBeVisible();
@@ -24,7 +24,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should close modal dialog with ESC key', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Dialog")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Dialog")').first().click();
     await expect(page.locator('dry-dialog dialog[open]').first()).toBeVisible();
 
     await page.keyboard.press('Escape');
@@ -32,7 +32,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should close modal dialog with close button', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Dialog")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Dialog")').first().click();
     const dialog = page.locator('dry-dialog dialog[open]').first();
     await expect(dialog).toBeVisible();
 
@@ -41,7 +41,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should open drawer and load HTMX content', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Drawer")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Drawer")').first().click();
 
     const drawer = page.locator('dry-dialog div[role="dialog"]:visible').first();
     await expect(drawer).toBeVisible();
@@ -49,7 +49,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should close drawer with close button', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Drawer")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Drawer")').first().click();
     const drawer = page.locator('dry-dialog div[role="dialog"]:visible').first();
     await expect(drawer).toBeVisible();
 
@@ -58,7 +58,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should close drawer with backdrop click', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Drawer")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Drawer")').first().click();
     await expect(page.locator('dry-dialog div[role="dialog"]:visible').first()).toBeVisible();
 
     const backdrop = page.locator('dry-dialog div[data-backdrop="true"]').first();
@@ -68,7 +68,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should close drawer with ESC key', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Drawer")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Drawer")').first().click();
     await expect(page.locator('dry-dialog div[role="dialog"]:visible').first()).toBeVisible();
 
     await page.keyboard.press('Escape');
@@ -84,7 +84,7 @@ test.describe('Dialog Component', () => {
     ];
 
     for (const c of cases) {
-      await page.locator(`dry-dialog a:has-text("${c.trigger}")`).first().click();
+      await page.locator(`dry-dialog button:has-text("${c.trigger}")`).first().click();
 
       // Exactly one drawer is visible at a time, and it is the one just opened.
       const drawer = page.locator('dry-dialog div[role="dialog"]:visible').first();
@@ -144,7 +144,7 @@ test.describe('Dialog Component', () => {
       });
     });
 
-    await page.locator('dry-dialog a:has-text("Open Dialog")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Dialog")').first().click();
     await expect(page.locator('dry-dialog dialog[open]').first()).toBeVisible();
 
     const openedEvents = await page.evaluate(() => window.dialogEvents);
@@ -160,7 +160,7 @@ test.describe('Dialog Component', () => {
   });
 
   test('should have proper accessibility attributes', async({ page }) => {
-    await page.locator('dry-dialog a:has-text("Open Dialog")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Dialog")').first().click();
     const dialog = page.locator('dry-dialog dialog[open]').first();
     await expect(dialog).toBeVisible();
 
@@ -171,7 +171,7 @@ test.describe('Dialog Component', () => {
     await expect(page.locator('dry-dialog dialog[open]')).toHaveCount(0);
 
     // Drawer exposes the same dialog semantics
-    await page.locator('dry-dialog a:has-text("Open Drawer")').first().click();
+    await page.locator('dry-dialog button:has-text("Open Drawer")').first().click();
     const drawer = page.locator('dry-dialog div[role="dialog"]:visible').first();
     await expect(drawer).toBeVisible();
     await expect(drawer).toHaveAttribute('aria-modal', 'true');

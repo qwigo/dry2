@@ -22,6 +22,24 @@ const rootDir = join(__dirname, '..');
 const srcDir = join(rootDir, 'src');
 const distDir = join(rootDir, 'dist');
 
+/**
+ * Slim entry points for hosts that must not load xss-prevention.js
+ * (it strips document <script> and on* attributes). Files are relative to src/dry2/.
+ */
+const SUBSET_BUNDLES = {
+  dropdown: {
+    files: ['base.js', 'dropdown.js'],
+    outStem: 'dry2-dropdown',
+    description: 'BaseElement + dry-dropdown only (no xssPrevention)'
+  },
+  // Load after dry2-dropdown.min.js so BaseElement is already defined.
+  dialog: {
+    files: ['dialog.js'],
+    outStem: 'dry2-dialog',
+    description: 'dry-dialog only (expects BaseElement from dry2-dropdown.min.js; no xssPrevention)'
+  }
+};
+
 class Builder {
   constructor() {
     this.components = [];
@@ -46,6 +64,7 @@ class Builder {
       await this.generateBundledFile();
       await this.generateMinifiedFile();
       await this.generateGzippedFile();
+      await this.generateSubsetBundles();
       await this.generateIndex();
       await this.copyAssets();
       await this.generatePackageInfo();
@@ -203,8 +222,6 @@ window.DRY2 = {
 
 // Make BaseElement available globally
 window.BaseElement = BaseElement;
-
-console.log('🎉 DRY2 Web Components v${this.getVersion()} loaded with', window.DRY2.components.length, 'components');
 `;
 
     writeFileSync(join(distDir, 'dry2.js'), bundledContent);
@@ -222,7 +239,7 @@ console.log('🎉 DRY2 Web Components v${this.getVersion()} loaded with', window
     try {
       const result = await minify(sourceContent, {
         compress: {
-          drop_console: false, // Keep console.log for library info
+          drop_console: true,
           drop_debugger: true,
           dead_code: true,
           unused: true
@@ -300,6 +317,87 @@ console.log('🎉 DRY2 Web Components v${this.getVersion()} loaded with', window
       console.error('❌ Gzip compression failed:', error.message);
       throw error;
     }
+  }
+
+  /**
+   * Source concatenation for a named subset (no xss-prevention, no runtime console).
+   * @param {string} name - Key in SUBSET_BUNDLES (e.g. 'dropdown').
+   * @returns {string} Unminified bundle source.
+   */
+  composeSubsetBundle(name) {
+    const spec = SUBSET_BUNDLES[name];
+    if (!spec) {
+      throw new Error(`Unknown subset bundle: ${name}`);
+    }
+    const dry2Dir = join(srcDir, 'dry2');
+    const parts = spec.files.map((filename) => {
+      const filePath = join(dry2Dir, filename);
+      if (!existsSync(filePath)) {
+        throw new Error(`Subset file missing: ${filename}`);
+      }
+      return readFileSync(filePath, 'utf8');
+    });
+    return `/*! DRY2 ${spec.outStem} v${this.getVersion()} | MIT License */
+/* ${spec.description} */
+${parts.join('\n\n')}
+`;
+  }
+
+  /**
+   * Write unminified + minified subset files into dist/.
+   * @param {string} name - Key in SUBSET_BUNDLES.
+   */
+  async writeSubsetBundle(name) {
+    const spec = SUBSET_BUNDLES[name];
+    if (!spec) {
+      throw new Error(`Unknown subset bundle: ${name}`);
+    }
+    mkdirSync(distDir, { recursive: true });
+    const source = this.composeSubsetBundle(name);
+    const jsPath = join(distDir, `${spec.outStem}.js`);
+    const minPath = join(distDir, `${spec.outStem}.min.js`);
+    writeFileSync(jsPath, source);
+
+    const result = await minify(source, {
+      compress: {
+        drop_console: true,
+        drop_debugger: true,
+        dead_code: true,
+        unused: true
+      },
+      mangle: {
+        reserved: ['BaseElement', 'DryDropdown', 'DryDialog']
+      },
+      output: {
+        comments: /^!|@preserve|@license|@cc_on/i,
+        preamble: `/*! DRY2 ${spec.outStem} v${this.getVersion()} | MIT License */`
+      }
+    });
+    writeFileSync(minPath, result.code);
+    console.log(`   Created ${spec.outStem}.js and ${spec.outStem}.min.js (${spec.description})`);
+    return { jsPath, minPath, source, minified: result.code };
+  }
+
+  /**
+   * Build every subset bundle (called from the full build).
+   */
+  async generateSubsetBundles() {
+    console.log('📦 Generating subset bundles...');
+    for (const name of Object.keys(SUBSET_BUNDLES)) {
+      await this.writeSubsetBundle(name);
+    }
+  }
+
+  /**
+   * Build only one subset without wiping dist.
+   * @param {string} name - Key in SUBSET_BUNDLES.
+   */
+  async buildSubset(name) {
+    console.log(`🔨 Building subset "${name}"...\n`);
+    this.createDist();
+    await this.writeSubsetBundle(name);
+    const duration = Date.now() - this.startTime;
+    console.log(`\n✅ Subset build completed in ${duration}ms`);
   }
 
   /**
@@ -392,6 +490,10 @@ export const version = '${this.getVersion()}';
         'dry2.js',
         'dry2.min.js',
         'dry2.min.js.gz',
+        'dry2-dropdown.js',
+        'dry2-dropdown.min.js',
+        'dry2-dialog.js',
+        'dry2-dialog.min.js',
         'types/',
         'README.md',
         'LICENSE'
@@ -562,7 +664,12 @@ ${this.components.map(component =>
 // Run build if called directly
 if (import.meta.url === `file://${process.argv[1]}`) {
   const builder = new Builder();
-  builder.build().catch(console.error);
+  const subsetArg = process.argv.find((arg) => arg.startsWith('--subset='));
+  const task = subsetArg
+    ? builder.buildSubset(subsetArg.slice('--subset='.length))
+    : builder.build();
+  task.catch(console.error);
 }
 
+export { Builder, SUBSET_BUNDLES };
 export default Builder;

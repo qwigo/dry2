@@ -7,7 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Dropdown Component** (`<dry-dropdown>`): Progressive light-DOM action menu for row ⋯ menus. Light DOM so HTMX attributes and nested forms keep working. Fixed placement with 4px gap, `align=end|start`, flip to the side with more room, 8px viewport clamp, optional `bottom-inset-selector`, keyboard vs mouse focus, ARIA, and `dry-dropdown:open` / `dry-dropdown:close` events.
+- **Dropdown theming tokens:** `--dry-dropdown-bg`, `--dry-dropdown-fg`, `--dry-dropdown-border`, `--dry-dropdown-shadow`, `--dry-dropdown-item-padding`.
+- **BaseElement ready signal:** `element.rendered` promise and `dry:rendered` event (also `data-rendered="true"`).
+- **Dropdown subset bundle:** `dist/dry2-dropdown.min.js` via `npm run build` or `npm run build:dropdown` (BaseElement + dry-dropdown only; no `xss-prevention.js`).
+- **Dialog subset bundle:** `dist/dry2-dialog.min.js` via `npm run build` or `npm run build:dialog` (`dry-dialog` only; expects `BaseElement` from the dropdown subset; no `xss-prevention.js`).
+
 ### Changed
+- **BaseElement:** first render is synchronous when children already exist (HTML-parse opening tag with no children still defers one macrotask). Restores Dockl-compatible upgrade-after-parse behavior.
+- **Dialog trigger:** `<button type="button">` instead of `<a href="#">`.
+- **Dropdown item CSS:** `:where()` so host classes such as `.row-menu-item.is-danger` win.
+- **Dropdown a11y:** auto `role="menuitem"` (and `role="none"` on forms), roving `tabindex="-1"`, Tab from an open menu focuses the next visible tabbable after the trigger (skips hidden/disabled; else the trigger), Shift+Tab returns focus to the trigger, `--dry-dropdown-focus-ring`.
 - **Button Component**: Simplified icon system - replaced `icon-start` and `icon-end` attributes with single `icon` attribute that accepts Font Awesome CSS classes
 - **Button Component**: Updated examples and documentation to use Font Awesome icons
 - **Button Component**: Streamlined vanilla JavaScript implementation for better performance

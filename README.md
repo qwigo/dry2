@@ -117,6 +117,7 @@ pnpm add dry2-web-components
   ### 🎠 Interactive Components
   - **[`<carousel-component>`](docs/components/carousel.md)** - Touch-enabled carousel with autoplay
   - **[`<countdown-component>`](docs/components/countdown.md)** - Flexible countdown timers
+  - **[`<dry-dropdown>`](docs/index.html#dropdown)** - Progressive light-DOM action menu (row ⋯ menus, HTMX-safe)
 
 ### 💬 Communication Components
 - **[`<chat-bubble>`](docs/components/chat-bubble.md)** - Chat message bubbles with status indicators
@@ -506,6 +507,19 @@ npm test
 
 # Build for production
 npm run build
+
+# Slim dropdown-only bundle (BaseElement + dry-dropdown, no xssPrevention)
+npm run build:dropdown
+
+# Slim dialog-only bundle (dry-dialog; expects BaseElement from the dropdown subset)
+npm run build:dialog
+```
+
+HTMX / Stripe hosts should vendor **`dist/dry2-dropdown.min.js`** and, if they need dialogs, **`dist/dry2-dialog.min.js`**, not the full `dist/dry2.min.js`. The full bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes. These subsets do not. Load dropdown first so `BaseElement` exists before `dry-dialog` registers.
+
+```html
+<script src="/static/js/dry2-dropdown.min.js"></script>
+<script src="/static/js/dry2-dialog.min.js"></script>
 ```
 
 ### Component Development
