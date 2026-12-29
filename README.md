@@ -507,6 +507,15 @@ npm test
 
 # Build for production
 npm run build
+
+# Slim dropdown-only bundle (BaseElement + dry-dropdown, no xssPrevention)
+npm run build:dropdown
+```
+
+HTMX / Stripe hosts should vendor **`dist/dry2-dropdown.min.js`**, not the full `dist/dry2.min.js`. The full bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes. The dropdown subset does not.
+
+```html
+<script src="/static/js/dry2-dropdown.min.js"></script>
 ```
 
 ### Component Development

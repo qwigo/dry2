@@ -356,6 +356,8 @@ menu.addEventListener('dry-dropdown:close', () => {});
 
 **A11y:** On connect and slot change, links/buttons get `role="menuitem"` (existing roles are preserved) and `tabindex="-1"` (roving). Wrapping `<form>` elements get `role="none"` so axe `aria-required-children` passes. Arrow Up/Down wrap; Home/End jump to first/last; Escape closes and focuses the trigger; Tab/Shift+Tab close and move to the next/previous tabbable after/before the trigger in document order.
 
+**Modular build:** `npm run build` or `npm run build:dropdown` → `dist/dry2-dropdown.min.js` (BaseElement + dry-dropdown only). Do not ship the full `dist/dry2.min.js` into HTMX/Stripe apps; that bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes.
+
 **Placement:** `position:fixed`, 4px below the trigger, flip to the side with more room, 8px clamp to the visible viewport (bottom nav counts), cap `max-height` and scroll internally rather than covering the trigger.
 
 ### 12. QR Component (`<dry-qr>`)
