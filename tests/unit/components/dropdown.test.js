@@ -23,6 +23,12 @@ describe('DryDropdown Component', () => {
     if (DryDropdown && DryDropdown._openInstance) {
       DryDropdown._openInstance.close({ restoreFocus: false });
     }
+    try {
+      delete document.body.offsetWidth;
+      delete document.body.offsetHeight;
+    } catch {
+      // Prototype getters cannot always be deleted; ignore.
+    }
   });
 
   function waitRendered(el) {
@@ -428,7 +434,7 @@ describe('DryDropdown Component', () => {
       expect(document.activeElement).to.not.equal(footer);
     });
 
-    it('Shift+Tab from an open menu focuses the previous tabbable before the trigger', async() => {
+    it('Shift+Tab from an open menu closes it and returns focus to the trigger', async() => {
       const before = document.createElement('button');
       before.textContent = 'before';
       const after = document.createElement('button');
@@ -438,11 +444,112 @@ describe('DryDropdown Component', () => {
       document.body.insertBefore(before, el);
       document.body.insertBefore(after, el.nextSibling);
 
+      const trigger = el._trigger();
       el.open({ keyboard: true });
       pressKey(document.activeElement, 'Tab', { shiftKey: true });
 
       expect(el.isOpen).to.equal(false);
-      expect(document.activeElement).to.equal(before);
+      expect(document.activeElement).to.equal(trigger);
+      expect(document.activeElement).to.not.equal(before);
+    });
+
+    it('Tab skips a hidden next sibling (display:none duplicate list) and focuses the next visible control', async() => {
+      const hiddenList = document.createElement('ul');
+      hiddenList.style.display = 'none';
+      hiddenList.innerHTML = '<li><a href="/hidden-dup">Hidden duplicate</a></li>';
+      const after = document.createElement('button');
+      after.textContent = 'after';
+
+      const el = await readyDropdown();
+      document.body.insertBefore(hiddenList, el.nextSibling);
+      document.body.insertBefore(after, hiddenList.nextSibling);
+
+      el.open({ keyboard: true });
+      pressKey(document.activeElement, 'Tab');
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(after);
+      expect(document.activeElement).to.not.equal(document.body);
+    });
+
+    it('Tab skips visibility:hidden, [hidden], inert, and disabled next siblings', async() => {
+      const visHidden = document.createElement('button');
+      visHidden.textContent = 'vis-hidden';
+      visHidden.style.visibility = 'hidden';
+
+      const attrHidden = document.createElement('button');
+      attrHidden.textContent = 'attr-hidden';
+      attrHidden.hidden = true;
+
+      const inertWrap = document.createElement('div');
+      inertWrap.setAttribute('inert', '');
+      const inertBtn = document.createElement('button');
+      inertBtn.textContent = 'inert';
+      inertWrap.appendChild(inertBtn);
+
+      const disabledBtn = document.createElement('button');
+      disabledBtn.textContent = 'disabled';
+      disabledBtn.disabled = true;
+
+      const after = document.createElement('button');
+      after.textContent = 'after';
+
+      const el = await readyDropdown();
+      let cursor = el;
+      [visHidden, attrHidden, inertWrap, disabledBtn, after].forEach((node) => {
+        document.body.insertBefore(node, cursor.nextSibling);
+        cursor = node;
+      });
+
+      el.open({ keyboard: true });
+      pressKey(document.activeElement, 'Tab');
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(after);
+    });
+
+    it('Tab focuses the trigger when every following control is hidden', async() => {
+      const hiddenList = document.createElement('div');
+      hiddenList.hidden = true;
+      hiddenList.innerHTML = '<a href="/ghost">Ghost</a><button type="button">Ghost btn</button>';
+
+      const el = await readyDropdown();
+      document.body.insertBefore(hiddenList, el.nextSibling);
+      const trigger = el._trigger();
+
+      el.open({ keyboard: true });
+      pressKey(document.activeElement, 'Tab');
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(trigger);
+    });
+
+    it('Tab skips a zero-size next sibling when the document has layout', async() => {
+      Object.defineProperty(document.body, 'offsetWidth', { configurable: true, value: 800 });
+      Object.defineProperty(document.body, 'offsetHeight', { configurable: true, value: 600 });
+
+      const ghost = document.createElement('a');
+      ghost.href = '/zero';
+      ghost.textContent = 'zero-size duplicate';
+      Object.defineProperty(ghost, 'offsetWidth', { configurable: true, value: 0 });
+      Object.defineProperty(ghost, 'offsetHeight', { configurable: true, value: 0 });
+      ghost.getClientRects = () => [];
+
+      const after = document.createElement('button');
+      after.textContent = 'after';
+      Object.defineProperty(after, 'offsetWidth', { configurable: true, value: 80 });
+      Object.defineProperty(after, 'offsetHeight', { configurable: true, value: 32 });
+      after.getClientRects = () => [{ width: 80, height: 32 }];
+
+      const el = await readyDropdown();
+      document.body.insertBefore(ghost, el.nextSibling);
+      document.body.insertBefore(after, ghost.nextSibling);
+
+      el.open({ keyboard: true });
+      pressKey(document.activeElement, 'Tab');
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(after);
     });
 
     it('Tab after the trigger is consistent at mobile and desktop widths', async() => {

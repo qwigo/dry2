@@ -403,38 +403,83 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
 
   _isTabbable(el) {
     if (!el || el.disabled) return false;
-    if (el.hidden || el.closest('[hidden]')) return false;
-    if (el.getAttribute('aria-hidden') === 'true') return false;
     if (el.getAttribute('tabindex') === '-1') return false;
+    if (el.getAttribute('aria-hidden') === 'true') return false;
+    if (typeof el.closest === 'function' && el.closest('[aria-hidden="true"]')) return false;
+    if (!this._isShown(el)) return false;
+    if (this._documentHasLayout() && !this._isVisible(el)) return false;
     return true;
   }
 
   /**
-   * Tab/Shift+Tab leave the menu and land on the next/previous tabbable
-   * relative to the trigger in document order (not visual/fixed position).
+   * True when el is shown and not inert: skip display:none, visibility:hidden,
+   * [hidden], inert, and any of those on an ancestor.
+   */
+  _isShown(el) {
+    if (!el) return false;
+    let node = el;
+    while (node && node.nodeType === 1) {
+      if (node.hidden || (typeof node.hasAttribute === 'function' && node.hasAttribute('hidden'))) {
+        return false;
+      }
+      if (node.inert === true || (typeof node.hasAttribute === 'function' && node.hasAttribute('inert'))) {
+        return false;
+      }
+      const inline = node.style;
+      if (inline && (inline.display === 'none' || inline.visibility === 'hidden' || inline.visibility === 'collapse')) {
+        return false;
+      }
+      const style = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(node) : null;
+      if (style) {
+        const display = style.display ||
+          (typeof style.getPropertyValue === 'function' ? style.getPropertyValue('display') : '');
+        const visibility = style.visibility ||
+          (typeof style.getPropertyValue === 'function' ? style.getPropertyValue('visibility') : '');
+        if (display === 'none' || visibility === 'hidden' || visibility === 'collapse') {
+          return false;
+        }
+      }
+      node = node.parentElement;
+    }
+    return true;
+  }
+
+  /**
+   * JSDOM has no layout, so offsetWidth is 0 for every node. Only treat
+   * zero-size as hidden when the document itself has a layout box.
+   */
+  _documentHasLayout() {
+    const root = document.body || document.documentElement;
+    return !!(root && (root.offsetWidth || root.offsetHeight ||
+      (root.getClientRects && root.getClientRects().length)));
+  }
+
+  /**
+   * Tab from an open menu: close and focus the next visible tabbable after
+   * the trigger in document order. If none, focus the trigger.
+   * Shift+Tab: close and return focus to the trigger.
    */
   _focusBeyondTrigger(direction) {
     const trigger = this._trigger();
-    const list = this._documentTabbables();
-    const index = trigger ? list.indexOf(trigger) : -1;
     if (direction === 'prev') {
-      const prev = index > 0 ? list[index - 1] : null;
-      if (prev && typeof prev.focus === 'function') {
-        prev.focus({ preventScroll: true });
+      if (trigger && typeof trigger.focus === 'function') {
+        trigger.focus({ preventScroll: true });
       }
       return;
     }
+    const list = this._documentTabbables();
+    const index = trigger ? list.indexOf(trigger) : -1;
     const next = index >= 0 ? list[index + 1] : null;
-    if (next && typeof next.focus === 'function') {
-      next.focus({ preventScroll: true });
+    const target = (next && typeof next.focus === 'function') ? next : trigger;
+    if (target && typeof target.focus === 'function') {
+      target.focus({ preventScroll: true });
     }
   }
 
   _isFocusable(el) {
-    if (!el || el.hidden || el.disabled) return false;
+    if (!el || el.disabled) return false;
     if (el.getAttribute('aria-hidden') === 'true') return false;
-    if (el.closest('[hidden]')) return false;
-    return true;
+    return this._isShown(el);
   }
 
   _isVisible(el) {
@@ -520,8 +565,12 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
 
     if (event.key === 'Tab') {
       event.preventDefault();
+      if (event.shiftKey) {
+        this.close({ restoreFocus: true });
+        return;
+      }
       this.close({ restoreFocus: false });
-      this._focusBeyondTrigger(event.shiftKey ? 'prev' : 'next');
+      this._focusBeyondTrigger('next');
       return;
     }
 
