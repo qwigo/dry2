@@ -383,21 +383,85 @@ describe('DryDropdown Component', () => {
     });
 
     it('closes on Tab out of the menu', async() => {
+      const before = document.createElement('button');
+      before.id = 'before-drop';
+      before.textContent = 'before';
+      const after = document.createElement('button');
+      after.id = 'after-drop';
+      after.textContent = 'after';
+      const footer = document.createElement('button');
+      footer.id = 'footer-drop';
+      footer.textContent = 'footer';
+
       const el = await readyDropdown();
+      document.body.insertBefore(before, el);
+      document.body.insertBefore(after, el.nextSibling);
+      document.body.appendChild(footer);
+
       el.open({ keyboard: true });
-      const items = el._items();
-      const last = items[items.length - 1];
-      last.focus();
-
-      const outside = document.createElement('button');
-      outside.textContent = 'after';
-      document.body.appendChild(outside);
-
-      pressKey(last, 'Tab');
-      outside.focus();
-      outside.dispatchEvent(new window.FocusEvent('focusin', { bubbles: true }));
+      pressKey(document.activeElement, 'Tab');
 
       expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(after);
+    });
+
+    it('Tab from an open menu focuses the next tabbable after the trigger, not the footer', async() => {
+      const before = document.createElement('button');
+      before.textContent = 'before';
+      const after = document.createElement('button');
+      after.textContent = 'after';
+      const footer = document.createElement('button');
+      footer.textContent = 'footer';
+
+      const el = await readyDropdown();
+      document.body.insertBefore(before, el);
+      document.body.insertBefore(after, el.nextSibling);
+      document.body.appendChild(footer);
+
+      el.open({ keyboard: true });
+      const items = el._items();
+      items[items.length - 1].focus();
+      pressKey(document.activeElement, 'Tab');
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(after);
+      expect(document.activeElement).to.not.equal(footer);
+    });
+
+    it('Shift+Tab from an open menu focuses the previous tabbable before the trigger', async() => {
+      const before = document.createElement('button');
+      before.textContent = 'before';
+      const after = document.createElement('button');
+      after.textContent = 'after';
+
+      const el = await readyDropdown();
+      document.body.insertBefore(before, el);
+      document.body.insertBefore(after, el.nextSibling);
+
+      el.open({ keyboard: true });
+      pressKey(document.activeElement, 'Tab', { shiftKey: true });
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(before);
+    });
+
+    it('Tab after the trigger is consistent at mobile and desktop widths', async() => {
+      const after = document.createElement('button');
+      after.textContent = 'after';
+      const footer = document.createElement('button');
+      footer.textContent = 'footer';
+
+      const el = await readyDropdown();
+      document.body.insertBefore(after, el.nextSibling);
+      document.body.appendChild(footer);
+
+      for (const width of [375, 800]) {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+        el.open({ keyboard: true });
+        pressKey(document.activeElement, 'Tab');
+        expect(el.isOpen, `open at ${width}`).to.equal(false);
+        expect(document.activeElement, `focus at ${width}`).to.equal(after);
+      }
     });
   });
 
@@ -477,6 +541,9 @@ describe('DryDropdown Component', () => {
       pressKey(el._menu(), 'End');
       expect(document.activeElement).to.equal(items[items.length - 1]);
 
+      pressKey(el._menu(), 'ArrowDown');
+      expect(document.activeElement).to.equal(items[0]);
+
       pressKey(el._menu(), 'Home');
       expect(document.activeElement).to.equal(items[0]);
 
@@ -500,6 +567,51 @@ describe('DryDropdown Component', () => {
 
       el.close();
       expect(trigger.getAttribute('aria-expanded')).to.equal('false');
+    });
+
+    it('adds role=menuitem and tabindex=-1 so role=menu has required children (axe)', async() => {
+      const el = await readyDropdown({}, `
+        <a href="#view">View</a>
+        <button type="button">Edit</button>
+        <form hx-post="/delete"><button type="submit">Delete</button></form>
+      `);
+      const menu = el._menu();
+      expect(menu.getAttribute('role')).to.equal('menu');
+
+      const links = Array.from(menu.querySelectorAll('a'));
+      const buttons = Array.from(menu.querySelectorAll('button'));
+      const form = menu.querySelector('form');
+
+      links.concat(buttons).forEach((item) => {
+        expect(item.getAttribute('role')).to.equal('menuitem');
+        expect(item.getAttribute('tabindex')).to.equal('-1');
+      });
+      expect(form.getAttribute('role')).to.be.oneOf(['none', 'presentation']);
+
+      const directRoles = Array.from(menu.children).map((child) => child.getAttribute('role'));
+      directRoles.forEach((role) => {
+        expect(['menuitem', 'menuitemcheckbox', 'menuitemradio', 'group', 'none', 'presentation'])
+          .to.include(role);
+      });
+      expect(menu.querySelectorAll('[role="menuitem"]').length).to.equal(3);
+    });
+
+    it('preserves an existing item role and decorates items added later', async() => {
+      const el = await readyDropdown({}, `
+        <button type="button" role="menuitemcheckbox">Pin</button>
+        <button type="button">Edit</button>
+      `);
+      const menu = el._menu();
+      expect(menu.querySelector('[role="menuitemcheckbox"]')).to.exist;
+      expect(menu.querySelectorAll('[role="menuitem"]').length).to.equal(1);
+
+      const added = document.createElement('a');
+      added.href = '#share';
+      added.textContent = 'Share';
+      menu.appendChild(added);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(added.getAttribute('role')).to.equal('menuitem');
+      expect(added.getAttribute('tabindex')).to.equal('-1');
     });
   });
 
@@ -536,6 +648,7 @@ describe('DryDropdown Component', () => {
       expect(css).to.include('--dry-dropdown-border');
       expect(css).to.include('--dry-dropdown-shadow');
       expect(css).to.include('--dry-dropdown-item-padding');
+      expect(css).to.include('--dry-dropdown-focus-ring');
       expect(css).to.include(':where(');
     });
   });

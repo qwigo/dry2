@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BaseElement:** first render is synchronous when children already exist (HTML-parse opening tag with no children still defers one macrotask). Restores Dockl-compatible upgrade-after-parse behavior.
 - **Dialog trigger:** `<button type="button">` instead of `<a href="#">`.
 - **Dropdown item CSS:** `:where()` so host classes such as `.row-menu-item.is-danger` win.
+- **Dropdown a11y:** auto `role="menuitem"` (and `role="none"` on forms), roving `tabindex="-1"`, Tab/Shift+Tab leave to the next/previous tabbable after/before the trigger, `--dry-dropdown-focus-ring`.
 - **Button Component**: Simplified icon system - replaced `icon-start` and `icon-end` attributes with single `icon` attribute that accepts Font Awesome CSS classes
 - **Button Component**: Updated examples and documentation to use Font Awesome icons
 - **Button Component**: Streamlined vanilla JavaScript implementation for better performance

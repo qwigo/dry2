@@ -113,6 +113,8 @@ dry-dropdown {
   vertical-align: middle;
   --dry-dropdown-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
   --dry-dropdown-item-padding: 0.5rem 0.75rem;
+  --dry-dropdown-focus-ring: 2px solid var(--stem-color-primary, #3b82f6);
+  --dry-dropdown-focus-ring-offset: -2px;
 }
 dry-dropdown [slot="menu"] {
   box-sizing: border-box;
@@ -171,8 +173,8 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover {
   background: var(--stem-color-bg-secondary, #f3f4f6);
 }
 dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-visible {
-  outline: 2px solid var(--stem-color-primary, #3b82f6);
-  outline-offset: -2px;
+  outline: var(--dry-dropdown-focus-ring, 2px solid var(--stem-color-primary, #3b82f6));
+  outline-offset: var(--dry-dropdown-focus-ring-offset, -2px);
 }
 `;
     document.head.appendChild(style);
@@ -187,6 +189,7 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
     this._onDocumentKeydown = (event) => this._handleDocumentKeydown(event);
     this._onDocumentFocusIn = (event) => this._handleDocumentFocusIn(event);
     this._onReposition = () => this._handleReposition();
+    this._itemObserver = null;
   }
 
   connectedCallback() {
@@ -198,6 +201,10 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
 
   disconnectedCallback() {
     this._unbindGlobal();
+    if (this._itemObserver) {
+      this._itemObserver.disconnect();
+      this._itemObserver = null;
+    }
     if (DryDropdown._openInstance === this) {
       DryDropdown._openInstance = null;
     }
@@ -223,6 +230,8 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
     if (menu) {
       menu.hidden = !this._isOpen;
     }
+    this._decorateItems();
+    this._observeItems();
     this._syncAria();
   }
 
@@ -257,6 +266,7 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
     DryDropdown._openInstance = this;
     this._heldFocus = false;
     menu.hidden = false;
+    this._decorateItems();
     this._syncAria();
     this._position();
     this._bindGlobal();
@@ -264,8 +274,7 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
     if (options.keyboard) {
       const items = this._items();
       if (items[0]) {
-        items[0].focus({ preventScroll: true });
-        this._heldFocus = true;
+        this._focusItem(items[0]);
       }
     }
 
@@ -317,11 +326,108 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
   }
 
   _items() {
+    return this._actionableItems().filter((el) => !el.disabled && this._isFocusable(el));
+  }
+
+  _actionableItems() {
     const menu = this._menu();
     if (!menu) return [];
-    return Array.from(menu.querySelectorAll(
-      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [role="menuitem"], [tabindex]:not([tabindex="-1"])'
-    )).filter((el) => this._isFocusable(el));
+    return Array.from(menu.querySelectorAll('a[href], button')).filter((el) => {
+      if (el.getAttribute('aria-hidden') === 'true') return false;
+      return true;
+    });
+  }
+
+  /**
+   * role=menu requires menuitem children (axe aria-required-children).
+   * Forms are role=none so the nested submit button is the accessible child.
+   */
+  _decorateItems() {
+    const menu = this._menu();
+    if (!menu) return;
+
+    if (!menu.getAttribute('role')) {
+      menu.setAttribute('role', 'menu');
+    }
+
+    Array.from(menu.querySelectorAll('form')).forEach((form) => {
+      if (!form.getAttribute('role')) {
+        form.setAttribute('role', 'none');
+      }
+    });
+
+    this._actionableItems().forEach((el) => {
+      if (!el.getAttribute('role')) {
+        el.setAttribute('role', 'menuitem');
+      }
+      el.setAttribute('tabindex', '-1');
+    });
+    if (this._isOpen && menu.contains(document.activeElement)) {
+      document.activeElement.setAttribute('tabindex', '0');
+    }
+  }
+
+  _observeItems() {
+    const menu = this._menu();
+    if (!menu) return;
+    if (this._itemObserver) {
+      this._itemObserver.disconnect();
+    }
+    this._itemObserver = new MutationObserver(() => this._decorateItems());
+    this._itemObserver.observe(menu, { childList: true, subtree: true });
+  }
+
+  _focusItem(el) {
+    if (!el) return;
+    this._actionableItems().forEach((item) => {
+      item.setAttribute('tabindex', '-1');
+    });
+    el.setAttribute('tabindex', '0');
+    if (typeof el.focus === 'function') {
+      el.focus({ preventScroll: true });
+    }
+    this._heldFocus = true;
+  }
+
+  _documentTabbables() {
+    const selector = [
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled]):not([type="hidden"])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])'
+    ].join(', ');
+    return Array.from(document.querySelectorAll(selector)).filter((el) => this._isTabbable(el));
+  }
+
+  _isTabbable(el) {
+    if (!el || el.disabled) return false;
+    if (el.hidden || el.closest('[hidden]')) return false;
+    if (el.getAttribute('aria-hidden') === 'true') return false;
+    if (el.getAttribute('tabindex') === '-1') return false;
+    return true;
+  }
+
+  /**
+   * Tab/Shift+Tab leave the menu and land on the next/previous tabbable
+   * relative to the trigger in document order (not visual/fixed position).
+   */
+  _focusBeyondTrigger(direction) {
+    const trigger = this._trigger();
+    const list = this._documentTabbables();
+    const index = trigger ? list.indexOf(trigger) : -1;
+    if (direction === 'prev') {
+      const prev = index > 0 ? list[index - 1] : null;
+      if (prev && typeof prev.focus === 'function') {
+        prev.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const next = index >= 0 ? list[index + 1] : null;
+    if (next && typeof next.focus === 'function') {
+      next.focus({ preventScroll: true });
+    }
   }
 
   _isFocusable(el) {
@@ -412,48 +518,41 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
       return;
     }
 
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      this.close({ restoreFocus: false });
+      this._focusBeyondTrigger(event.shiftKey ? 'prev' : 'next');
+      return;
+    }
+
     const items = this._items();
     if (!items.length) return;
 
     const index = items.indexOf(document.activeElement);
 
-    if (event.key === 'Tab') {
-      if (event.shiftKey && document.activeElement === items[0]) {
-        event.preventDefault();
-        this.close({ restoreFocus: true });
-      } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
-        this.close({ restoreFocus: false });
-      }
-      return;
-    }
-
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       const next = index < 0 ? 0 : (index + 1) % items.length;
-      items[next].focus({ preventScroll: true });
-      this._heldFocus = true;
+      this._focusItem(items[next]);
       return;
     }
 
     if (event.key === 'ArrowUp') {
       event.preventDefault();
       const next = index < 0 ? items.length - 1 : (index - 1 + items.length) % items.length;
-      items[next].focus({ preventScroll: true });
-      this._heldFocus = true;
+      this._focusItem(items[next]);
       return;
     }
 
     if (event.key === 'Home') {
       event.preventDefault();
-      items[0].focus({ preventScroll: true });
-      this._heldFocus = true;
+      this._focusItem(items[0]);
       return;
     }
 
     if (event.key === 'End') {
       event.preventDefault();
-      items[items.length - 1].focus({ preventScroll: true });
-      this._heldFocus = true;
+      this._focusItem(items[items.length - 1]);
     }
   }
 

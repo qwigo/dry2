@@ -3944,6 +3944,8 @@ dry-dropdown {
     --dry-dropdown-border: var(--stem-color-border-base);
     --dry-dropdown-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
     --dry-dropdown-item-padding: 0.5rem 0.75rem;
+    --dry-dropdown-focus-ring: 2px solid var(--stem-color-primary);
+    --dry-dropdown-focus-ring-offset: -2px;
 }
 
 dry-dropdown [slot="menu"] {
@@ -3988,8 +3990,8 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover {
 }
 
 dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-visible {
-    outline: 2px solid var(--stem-color-primary);
-    outline-offset: -2px;
+    outline: var(--dry-dropdown-focus-ring, 2px solid var(--stem-color-primary));
+    outline-offset: var(--dry-dropdown-focus-ring-offset, -2px);
 }
 
 /* ----------------------------------------
