@@ -30,6 +30,7 @@ class TestRunner {
       'collapse',
       'countdown',
       'dialog',
+      'dropdown',
       'qr',
       'select',
       'stat',

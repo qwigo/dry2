@@ -117,6 +117,7 @@ pnpm add dry2-web-components
   ### 🎠 Interactive Components
   - **[`<carousel-component>`](docs/components/carousel.md)** - Touch-enabled carousel with autoplay
   - **[`<countdown-component>`](docs/components/countdown.md)** - Flexible countdown timers
+  - **[`<dry-dropdown>`](docs/index.html#dropdown)** - Progressive light-DOM action menu (row ⋯ menus, HTMX-safe)
 
 ### 💬 Communication Components
 - **[`<chat-bubble>`](docs/components/chat-bubble.md)** - Chat message bubbles with status indicators

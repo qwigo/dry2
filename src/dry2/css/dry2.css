@@ -3930,6 +3930,68 @@ header > nav {
 }
 
 /* ----------------------------------------
+ * dry-dropdown (progressive action menu)
+ * ---------------------------------------- */
+dry-dropdown {
+    display: inline-block;
+    position: relative;
+    vertical-align: middle;
+    --dry-dropdown-min-width: 10rem;
+    --dry-dropdown-z-index: 200;
+    --dry-dropdown-bottom-inset: 0px;
+}
+
+dry-dropdown [slot="menu"] {
+    box-sizing: border-box;
+    min-width: var(--dry-dropdown-min-width, 10rem);
+    margin: 0;
+    padding: 0.25rem 0;
+    background: var(--stem-color-bg-surface);
+    color: var(--stem-color-text-base);
+    border: var(--stem-border-width-1, 1px) solid var(--stem-color-border-base);
+    border-radius: var(--stem-border-radius-md, 0.5rem);
+    box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+}
+
+dry-dropdown [slot="menu"][hidden] {
+    display: none !important;
+}
+
+dry-dropdown [slot="menu"] a,
+dry-dropdown [slot="menu"] button,
+dry-dropdown [slot="menu"] [role="menuitem"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+dry-dropdown [slot="menu"] form {
+    margin: 0;
+}
+
+dry-dropdown [slot="menu"] a:hover,
+dry-dropdown [slot="menu"] button:hover,
+dry-dropdown [slot="menu"] [role="menuitem"]:hover {
+    background: var(--stem-color-bg-secondary);
+}
+
+dry-dropdown [slot="menu"] a:focus-visible,
+dry-dropdown [slot="menu"] button:focus-visible,
+dry-dropdown [slot="menu"] [role="menuitem"]:focus-visible {
+    outline: 2px solid var(--stem-color-primary);
+    outline-offset: -2px;
+}
+
+/* ----------------------------------------
  * Settings row (label/description + control)
  * ---------------------------------------- */
 .settings-row {

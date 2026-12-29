@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Dropdown Component** (`<dry-dropdown>`): Progressive light-DOM action menu for row ⋯ menus. Light DOM so HTMX attributes and nested forms keep working. Fixed placement with 4px gap, `align=end|start`, flip to the side with more room, 8px viewport clamp, optional `bottom-inset-selector`, keyboard vs mouse focus, ARIA, and `dry-dropdown:open` / `dry-dropdown:close` events.
+
 ### Changed
 - **Button Component**: Simplified icon system - replaced `icon-start` and `icon-end` attributes with single `icon` attribute that accepts Font Awesome CSS classes
 - **Button Component**: Updated examples and documentation to use Font Awesome icons

@@ -304,7 +304,51 @@ dialog.addEventListener('dialog:open', () => {
 });
 ```
 
-### 11. QR Component (`<dry-qr>`)
+### 11. Dropdown Component (`<dry-dropdown>`)
+
+Progressive light-DOM action menu for row ⋯ menus. No Shadow DOM: trigger and menu items stay real nodes so HTMX `hx-*` attributes and nested forms keep working.
+
+**Basic Usage:**
+```html
+<dry-dropdown align="end" bottom-inset-selector=".mobile-bottom-nav" focus-fallback="#main">
+    <button slot="trigger" type="button" aria-label="More actions">⋯</button>
+    <div slot="menu" role="menu">
+        <a role="menuitem" href="/docs/42">View</a>
+        <button type="button" role="menuitem">Edit</button>
+        <form hx-post="/docs/42/delete">
+            <button type="submit" role="menuitem">Delete</button>
+        </form>
+    </div>
+</dry-dropdown>
+```
+
+**Properties:**
+- `align` (string): `end` (default) right-aligns the menu with the trigger; `start` left-aligns
+- `bottom-inset-selector` (string): selector for a fixed bottom nav; its top is the visible viewport bottom
+- `focus-fallback` (string): focus target if the trigger is gone on close (default `#main`, then `document.body`)
+
+**CSS custom properties:**
+- `--dry-dropdown-min-width` (default `10rem`)
+- `--dry-dropdown-bottom-inset`
+- `--dry-dropdown-z-index` (default `200`)
+
+**Events:**
+- `dry-dropdown:open`
+- `dry-dropdown:close`
+
+**JavaScript API:**
+```javascript
+const menu = document.querySelector('dry-dropdown');
+menu.open();
+menu.close();
+menu.toggle();
+menu.addEventListener('dry-dropdown:open', () => {});
+menu.addEventListener('dry-dropdown:close', () => {});
+```
+
+**Placement:** `position:fixed`, 4px below the trigger, flip to the side with more room, 8px clamp to the visible viewport (bottom nav counts), cap `max-height` and scroll internally rather than covering the trigger.
+
+### 12. QR Component (`<dry-qr>`)
 
 QR code generation with customizable size and styling.
 
@@ -317,7 +361,7 @@ QR code generation with customizable size and styling.
 - `data` (string): Data to encode in QR code
 - `size` (number): QR code size in pixels
 
-### 12. Select Component (`<dry-select>`)
+### 13. Select Component (`<dry-select>`)
 
 Enhanced select dropdowns with search and multi-select functionality using native JavaScript.
 
@@ -344,7 +388,7 @@ Enhanced select dropdowns with search and multi-select functionality using nativ
 - `search-placeholder` (string): Search input placeholder
 - `selected` (attribute): Mark option as pre-selected
 
-### 13. Stat Component (`<dry-stat>`)
+### 14. Stat Component (`<dry-stat>`)
 
 Metrics and statistics display with trend indicators and formatting.
 
@@ -364,7 +408,7 @@ Metrics and statistics display with trend indicators and formatting.
 - `currency` (string): Currency code for currency type
 - `decimal-places` (number): Number of decimal places
 
-### 14. Tabs Component (`<dry-tabs>`)
+### 15. Tabs Component (`<dry-tabs>`)
 
 Tabbed content organization with multiple styling variants.
 
@@ -385,7 +429,7 @@ Tabbed content organization with multiple styling variants.
 - `id` (string): Unique identifier for tab-item
 - `title` (string): Tab label text
 
-### 15. Timeline Component (`<timeline-component>`)
+### 16. Timeline Component (`<timeline-component>`)
 
 Chronological event display with customizable styling and icons.
 
@@ -407,7 +451,7 @@ Chronological event display with customizable styling and icons.
 - `variant` (string): 'success', 'error', 'warning', 'info'
 - `icon` (string): Custom SVG icon HTML
 
-### 16. Toast Component (`<dry-toast>`)
+### 17. Toast Component (`<dry-toast>`)
 
 Notification messages with positioning and auto-dismiss functionality.
 
@@ -434,7 +478,7 @@ Toast.error('Error message');
 Toast.info('Message', { position: 'top-center', duration: 5000 });
 ```
 
-### 17. Toggle Switch Component (`<toggle-switch>`)
+### 18. Toggle Switch Component (`<toggle-switch>`)
 
 Binary state switches with custom styling and accessibility support using vanilla JavaScript.
 
@@ -467,7 +511,7 @@ toggle.addEventListener('toggle:change', (e) => {
 });
 ```
 
-### 18. Component Builder (`<dry-component-builder>`)
+### 19. Component Builder (`<dry-component-builder>`)
 
 Interactive component builder for creating live component demonstrations with property controls.
 

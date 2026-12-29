@@ -210,6 +210,7 @@
                         <li><a href="#card" class="sidebar-link block px-3 py-1 rounded text-gray-700 hover:bg-gray-100">Card</a></li>
                         <li><a href="#collapse" class="sidebar-link block px-3 py-1 rounded text-gray-700 hover:bg-gray-100">Collapse</a></li>
                         <li><a href="#dialog" class="sidebar-link block px-3 py-1 rounded text-gray-700 hover:bg-gray-100">Dialog</a></li>
+                        <li><a href="#dropdown" class="sidebar-link block px-3 py-1 rounded text-gray-700 hover:bg-gray-100">Dropdown</a></li>
                         <li><a href="#tabs" class="sidebar-link block px-3 py-1 rounded text-gray-700 hover:bg-gray-100">Tabs</a></li>
                     </ul>
                 </div>
@@ -1074,6 +1075,66 @@ button.addEventListener('click', () => {
                             </tr>
                         </tbody>
                     </table>
+                </section>
+
+                <!-- Dropdown Component -->
+                <section id="dropdown" class="mb-12">
+                    <div class="component-header">
+                        <h2 class="text-2xl font-bold text-gray-900">Dropdown Component</h2>
+                        <p class="text-gray-600 mt-2">Tag: <code class="bg-white px-2 py-1 rounded">dry-dropdown</code> | <a href="../examples/dropdown-showcase.html" class="text-blue-600 hover:text-blue-800">View Demo →</a></p>
+                    </div>
+
+                    <p class="text-gray-600 mb-6">Progressive light-DOM action menu. Trigger and menu items stay real DOM so HTMX attributes and nested forms keep working. Placement matches Dockl row ⋯ menus: fixed, 4px gap, flip to the side with more room, 8px viewport clamp, optional bottom-nav inset.</p>
+
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Basic Usage</h3>
+                    <dry-code language="html" show-header="true">
+&lt;dry-dropdown align="end" bottom-inset-selector=".mobile-bottom-nav" focus-fallback="#main"&gt;
+    &lt;button slot="trigger" type="button" aria-label="More actions"&gt;⋯&lt;/button&gt;
+    &lt;div slot="menu" role="menu"&gt;
+        &lt;a role="menuitem" href="/docs/42"&gt;View&lt;/a&gt;
+        &lt;button type="button" role="menuitem"&gt;Edit&lt;/button&gt;
+        &lt;form hx-post="/docs/42/delete"&gt;
+            &lt;button type="submit" role="menuitem"&gt;Delete&lt;/button&gt;
+        &lt;/form&gt;
+    &lt;/div&gt;
+&lt;/dry-dropdown&gt;
+                    </dry-code>
+
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Attributes</h3>
+                    <table class="attribute-table mb-6">
+                        <thead>
+                            <tr>
+                                <th>Attribute</th>
+                                <th>Type</th>
+                                <th>Default</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>align</code></td>
+                                <td>string</td>
+                                <td>end</td>
+                                <td><code>end</code> right-aligns the menu with the trigger; <code>start</code> left-aligns.</td>
+                            </tr>
+                            <tr>
+                                <td><code>bottom-inset-selector</code></td>
+                                <td>string</td>
+                                <td>—</td>
+                                <td>Selector for a fixed bottom nav. Its top edge is treated as the viewport bottom (then minus 8px pad).</td>
+                            </tr>
+                            <tr>
+                                <td><code>focus-fallback</code></td>
+                                <td>string</td>
+                                <td>#main</td>
+                                <td>Focus target when the trigger is gone or clipped on close. Falls back to <code>document.body</code>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Methods and events</h3>
+                    <p class="text-gray-600 mb-3"><code>open()</code>, <code>close()</code>, and <code>toggle()</code>. Events: <code>dry-dropdown:open</code> and <code>dry-dropdown:close</code>.</p>
+                    <p class="text-gray-600 mb-3">CSS: <code>--dry-dropdown-min-width</code> (default <code>10rem</code>), <code>--dry-dropdown-bottom-inset</code>, <code>--dry-dropdown-z-index</code>.</p>
                 </section>
 
                 <!-- Tabs Component -->

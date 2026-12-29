@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dropdown Component Showcase - DRY2</title>
+    <link rel="stylesheet" href="../src/dry2/css/dry2.css">
+    <script src="https://unpkg.com/htmx.org@2.0.4" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="../src/dry2/base.js"></script>
+    <script src="../src/dry2/dropdown.js"></script>
+    <script src="../src/dry2/breadcrumbs.js"></script>
+    <script src="../src/dry2/code.js"></script>
+    <link rel="stylesheet" href="static/css/base.css">
+    <style>
+        .overflow-demo {
+            overflow: hidden;
+            max-height: 7rem;
+            border: 1px solid var(--stem-color-border-base, #d1d5db);
+            border-radius: 0.5rem;
+        }
+        .fake-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--stem-color-bg-primary, #f9fafb);
+            border-top: 1px solid var(--stem-color-border-base, #d1d5db);
+            z-index: 50;
+        }
+        body.has-bottom-nav {
+            padding-bottom: 72px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 has-bottom-nav">
+    <div id="navigation" hx-get="partials/nav.inc.html" hx-trigger="load"></div>
+
+    <div class="bg-white border-b">
+        <div class="max-w-6xl mx-auto px-4 xl:px-0 py-4">
+            <dry-breadcrumbs>
+                <breadcrumb-item href="../index.html">Home</breadcrumb-item>
+                <breadcrumb-item href="./index.html">Examples</breadcrumb-item>
+                <breadcrumb-item active>Dropdown Component</breadcrumb-item>
+            </dry-breadcrumbs>
+        </div>
+    </div>
+
+    <main id="main" tabindex="-1" class="p-8">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Dropdown Component</h1>
+            <p class="text-gray-600 mb-8">
+                Progressive light-DOM action menus. Triggers and menu items stay real DOM so HTMX attributes and nested forms keep working.
+            </p>
+
+            <section class="demo-section">
+                <h2 class="demo-title">Row actions (Dockl-style)</h2>
+                <p class="demo-description">
+                    Default <code>align="end"</code> right-aligns the menu with the ⋯ trigger, 4px below. Fixed positioning so overflow wrappers cannot clip it.
+                </p>
+                <div class="demo-container">
+                    <div class="flex justify-end">
+                        <dry-dropdown align="end" bottom-inset-selector=".fake-bottom-nav" focus-fallback="#main">
+                            <button slot="trigger" type="button" aria-label="More actions">⋯</button>
+                            <div slot="menu" role="menu">
+                                <a role="menuitem" href="#view">View</a>
+                                <button type="button" role="menuitem">Edit</button>
+                                <form hx-post="/demo-delete" hx-swap="none">
+                                    <button type="submit" role="menuitem">Delete</button>
+                                </form>
+                            </div>
+                        </dry-dropdown>
+                    </div>
+                </div>
+                <dry-code language="HTML">&lt;dry-dropdown align="end" bottom-inset-selector=".mobile-bottom-nav" focus-fallback="#main"&gt;
+  &lt;button slot="trigger" type="button" aria-label="More actions"&gt;⋯&lt;/button&gt;
+  &lt;div slot="menu" role="menu"&gt;
+    &lt;a role="menuitem" href="/docs/42"&gt;View&lt;/a&gt;
+    &lt;button type="button" role="menuitem"&gt;Edit&lt;/button&gt;
+    &lt;form hx-post="/docs/42/delete"&gt;
+      &lt;button type="submit" role="menuitem"&gt;Delete&lt;/button&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/dry-dropdown&gt;</dry-code>
+            </section>
+
+            <section class="demo-section">
+                <h2 class="demo-title">Align start vs end</h2>
+                <div class="demo-container flex items-start justify-between gap-8">
+                    <dry-dropdown align="start" bottom-inset-selector=".fake-bottom-nav">
+                        <button slot="trigger" type="button" aria-label="Start aligned">Start ⋯</button>
+                        <div slot="menu" role="menu">
+                            <button type="button" role="menuitem">Left-aligned menu</button>
+                            <button type="button" role="menuitem">Another item</button>
+                        </div>
+                    </dry-dropdown>
+                    <dry-dropdown align="end" bottom-inset-selector=".fake-bottom-nav">
+                        <button slot="trigger" type="button" aria-label="End aligned">End ⋯</button>
+                        <div slot="menu" role="menu">
+                            <button type="button" role="menuitem">Right-aligned menu</button>
+                            <button type="button" role="menuitem">Another item</button>
+                        </div>
+                    </dry-dropdown>
+                </div>
+            </section>
+
+            <section class="demo-section">
+                <h2 class="demo-title">Not clipped by overflow</h2>
+                <p class="demo-description">The menu uses <code>position: fixed</code> so table wrappers and card overflow cannot hide it. Overlapping the next card is expected.</p>
+                <div class="demo-container grid gap-4">
+                    <div class="overflow-demo p-4 bg-white">
+                        <div class="flex items-center justify-between">
+                            <span>Card inside overflow:hidden</span>
+                            <dry-dropdown align="end" bottom-inset-selector=".fake-bottom-nav">
+                                <button slot="trigger" type="button" aria-label="More actions">⋯</button>
+                                <div slot="menu" role="menu">
+                                    <button type="button" role="menuitem">This menu should overlap the next card</button>
+                                    <button type="button" role="menuitem">Share</button>
+                                    <button type="button" role="menuitem">Archive</button>
+                                </div>
+                            </dry-dropdown>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-white rounded-lg shadow">Next card (menu may overlap this)</div>
+                </div>
+            </section>
+
+            <section class="demo-section">
+                <h2 class="demo-title">Keyboard</h2>
+                <ul class="text-gray-700 space-y-1 mb-4">
+                    <li>Enter / Space on the trigger opens and focuses the first item.</li>
+                    <li>Mouse / touch open does not move focus or show a focus ring.</li>
+                    <li>Arrow Up / Down, Home, and End move between items.</li>
+                    <li>Escape closes and returns focus to the trigger.</li>
+                    <li>Tab out closes. Only one dropdown is open at a time.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+
+    <nav class="fake-bottom-nav mobile-bottom-nav" aria-label="Demo bottom nav">Demo bottom nav (counts as viewport bottom)</nav>
+</body>
+</html>
