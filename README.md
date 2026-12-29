@@ -510,12 +510,16 @@ npm run build
 
 # Slim dropdown-only bundle (BaseElement + dry-dropdown, no xssPrevention)
 npm run build:dropdown
+
+# Slim dialog-only bundle (dry-dialog; expects BaseElement from the dropdown subset)
+npm run build:dialog
 ```
 
-HTMX / Stripe hosts should vendor **`dist/dry2-dropdown.min.js`**, not the full `dist/dry2.min.js`. The full bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes. The dropdown subset does not.
+HTMX / Stripe hosts should vendor **`dist/dry2-dropdown.min.js`** and, if they need dialogs, **`dist/dry2-dialog.min.js`**, not the full `dist/dry2.min.js`. The full bundle includes `xss-prevention.js`, which strips document `<script>` tags and `on*` attributes. These subsets do not. Load dropdown first so `BaseElement` exists before `dry-dialog` registers.
 
 ```html
 <script src="/static/js/dry2-dropdown.min.js"></script>
+<script src="/static/js/dry2-dialog.min.js"></script>
 ```
 
 ### Component Development

@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dropdown theming tokens:** `--dry-dropdown-bg`, `--dry-dropdown-fg`, `--dry-dropdown-border`, `--dry-dropdown-shadow`, `--dry-dropdown-item-padding`.
 - **BaseElement ready signal:** `element.rendered` promise and `dry:rendered` event (also `data-rendered="true"`).
 - **Dropdown subset bundle:** `dist/dry2-dropdown.min.js` via `npm run build` or `npm run build:dropdown` (BaseElement + dry-dropdown only; no `xss-prevention.js`).
+- **Dialog subset bundle:** `dist/dry2-dialog.min.js` via `npm run build` or `npm run build:dialog` (`dry-dialog` only; expects `BaseElement` from the dropdown subset; no `xss-prevention.js`).
 
 ### Changed
 - **BaseElement:** first render is synchronous when children already exist (HTML-parse opening tag with no children still defers one macrotask). Restores Dockl-compatible upgrade-after-parse behavior.

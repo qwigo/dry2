@@ -31,6 +31,12 @@ const SUBSET_BUNDLES = {
     files: ['base.js', 'dropdown.js'],
     outStem: 'dry2-dropdown',
     description: 'BaseElement + dry-dropdown only (no xssPrevention)'
+  },
+  // Load after dry2-dropdown.min.js so BaseElement is already defined.
+  dialog: {
+    files: ['dialog.js'],
+    outStem: 'dry2-dialog',
+    description: 'dry-dialog only (expects BaseElement from dry2-dropdown.min.js; no xssPrevention)'
   }
 };
 
@@ -360,7 +366,7 @@ ${parts.join('\n\n')}
         unused: true
       },
       mangle: {
-        reserved: ['BaseElement', 'DryDropdown']
+        reserved: ['BaseElement', 'DryDropdown', 'DryDialog']
       },
       output: {
         comments: /^!|@preserve|@license|@cc_on/i,
@@ -486,6 +492,8 @@ export const version = '${this.getVersion()}';
         'dry2.min.js.gz',
         'dry2-dropdown.js',
         'dry2-dropdown.min.js',
+        'dry2-dialog.js',
+        'dry2-dialog.min.js',
         'types/',
         'README.md',
         'LICENSE'
