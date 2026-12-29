@@ -275,7 +275,7 @@ Modal dialogs and slide-out drawers with HTMX integration, built with vanilla Ja
 - `url` (string): AJAX content URL (loaded via HTMX)
 - `mode` (string): 'dialog' (default) or 'drawer'
 - `direction` (string): 'left', 'right', 'top', 'bottom' (drawer only, default: 'right')
-- `button-class` (string): CSS classes for trigger button
+- `button-class` (string): CSS classes for the trigger (`<button type="button">`, not an `<a href="#">`)
 - `dialog-class` (string): CSS classes for dialog container
 - `drawer-class` (string): CSS classes for drawer container (drawer mode only)
 - `trigger-id` (string): Custom ID for trigger element
@@ -328,9 +328,16 @@ Progressive light-DOM action menu for row ⋯ menus. No Shadow DOM: trigger and 
 - `focus-fallback` (string): focus target if the trigger is gone on close (default `#main`, then `document.body`)
 
 **CSS custom properties:**
+- `--dry-dropdown-bg` (falls back to `--stem-color-bg-surface`)
+- `--dry-dropdown-fg` (falls back to `--stem-color-text-base`)
+- `--dry-dropdown-border` (falls back to `--stem-color-border-base`)
+- `--dry-dropdown-shadow` (Dockl: `0 10px 15px rgb(0 0 0 / 0.1)`)
+- `--dry-dropdown-item-padding` (default `0.5rem 0.75rem`)
 - `--dry-dropdown-min-width` (default `10rem`)
 - `--dry-dropdown-bottom-inset`
 - `--dry-dropdown-z-index` (default `200`)
+
+Item styles use `:where()` so host classes (e.g. `.row-menu-item.is-danger`) override padding and color. Dark mode follows stem tokens, `prefers-color-scheme: dark`, and `.dark`.
 
 **Events:**
 - `dry-dropdown:open`
@@ -737,7 +744,7 @@ class MyComponent extends BaseElement {
    - Clean up listeners when removing components
 
 4. **Performance**: 
-   - Components render asynchronously with setTimeout(0)
+   - First render is synchronous when children already exist (upgrade after parse). A `rendered` promise and `dry:rendered` event fire when ready. Defer one macrotask only while `document.readyState === 'loading'` and the element has no children yet (HTML parser opening-tag case).
    - Use MutationObserver sparingly
    - Leverage event delegation for dynamic content
    - Avoid excessive re-renders by batching state updates

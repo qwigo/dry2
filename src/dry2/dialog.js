@@ -188,15 +188,14 @@ class DryDialog extends BaseElement {
       this.textContent = '';
     }
 
-    // Create trigger link (as anchor tag)
-    const link = document.createElement('a');
-    link.id = triggerId;
-    link.className = buttonClass;
-    link.textContent = this._originalContent;
-    link.href = '#';
-    link.setAttribute('role', 'button');
-    this.appendChild(link);
-    this._triggerButton = link;
+    // Create trigger as a real button (not <a href="#">) for a11y
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.id = triggerId;
+    trigger.className = buttonClass;
+    trigger.textContent = this._originalContent;
+    this.appendChild(trigger);
+    this._triggerButton = trigger;
 
     // Create dialog or drawer based on mode (forced to dialog on mobile)
     if (mode === 'drawer') {
@@ -246,6 +245,10 @@ class DryDialog extends BaseElement {
         width: calc(100vw - 2rem);
         padding: 1.5rem;
         border: 1px solid var(--stem-color-border-light, rgba(0,0,0,0.08));
+      }
+      dry-dialog > button {
+        font: inherit;
+        cursor: pointer;
       }
       .dry-dialog-close-btn {
         position: absolute;
@@ -489,7 +492,7 @@ class DryDialog extends BaseElement {
       this.addTrackedListener(this._triggerButton, 'click', handleTriggerClick);
     }
 
-    // Prevent default anchor behavior even when HTMX is handling the click
+    // Prevent native button submit if the dialog lives inside a form
     if (this._triggerButton) {
       const preventDefaultHandler = (e) => {
         e.preventDefault();

@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Dropdown Component** (`<dry-dropdown>`): Progressive light-DOM action menu for row ⋯ menus. Light DOM so HTMX attributes and nested forms keep working. Fixed placement with 4px gap, `align=end|start`, flip to the side with more room, 8px viewport clamp, optional `bottom-inset-selector`, keyboard vs mouse focus, ARIA, and `dry-dropdown:open` / `dry-dropdown:close` events.
+- **Dropdown theming tokens:** `--dry-dropdown-bg`, `--dry-dropdown-fg`, `--dry-dropdown-border`, `--dry-dropdown-shadow`, `--dry-dropdown-item-padding`.
+- **BaseElement ready signal:** `element.rendered` promise and `dry:rendered` event (also `data-rendered="true"`).
 
 ### Changed
+- **BaseElement:** first render is synchronous when children already exist (HTML-parse opening tag with no children still defers one macrotask). Restores Dockl-compatible upgrade-after-parse behavior.
+- **Dialog trigger:** `<button type="button">` instead of `<a href="#">`.
+- **Dropdown item CSS:** `:where()` so host classes such as `.row-menu-item.is-danger` win.
 - **Button Component**: Simplified icon system - replaced `icon-start` and `icon-end` attributes with single `icon` attribute that accepts Font Awesome CSS classes
 - **Button Component**: Updated examples and documentation to use Font Awesome icons
 - **Button Component**: Streamlined vanilla JavaScript implementation for better performance

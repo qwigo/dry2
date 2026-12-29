@@ -524,4 +524,19 @@ describe('DryDropdown Component', () => {
       expect(events).to.deep.equal(['open', 'close']);
     });
   });
+
+  describe('Theming tokens and host CSS', () => {
+    it('documents panel color, shadow, and item-padding custom properties', async() => {
+      await readyDropdown();
+      const sheet = document.getElementById('dry-dropdown-styles');
+      expect(sheet).to.exist;
+      const css = sheet.textContent;
+      expect(css).to.include('--dry-dropdown-bg');
+      expect(css).to.include('--dry-dropdown-fg');
+      expect(css).to.include('--dry-dropdown-border');
+      expect(css).to.include('--dry-dropdown-shadow');
+      expect(css).to.include('--dry-dropdown-item-padding');
+      expect(css).to.include(':where(');
+    });
+  });
 });

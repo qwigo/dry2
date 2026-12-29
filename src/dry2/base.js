@@ -8,30 +8,78 @@ class BaseElement extends HTMLElement {
     this._rendered = false;
     this._rendering = false;
     this._eventListeners = [];
+    this._resolveRendered = null;
+    /**
+     * Resolves when the first render completes. Safe to await after upgrade.
+     * Also signaled by the `dry:rendered` event and `data-rendered="true"`.
+     */
+    this.rendered = new Promise((resolve) => {
+      this._resolveRendered = resolve;
+    });
   }
 
   /**
-   * Lifecycle: Called when element is added to the DOM
+   * Lifecycle: Called when element is added to the DOM.
+   *
+   * Render is synchronous when children are already present (typical upgrade
+   * after parse, or JS construction) so callers can query inner nodes in the
+   * same turn — Dockl sign.js depends on `#sign-drawer-inner` existing right
+   * after `customElements.define` upgrades the page.
+   *
+   * During HTML parse the parser fires connectedCallback at the opening tag,
+   * before child custom elements exist. That path was why setTimeout(0) was
+   * added (commit 2ecd425, DryTabs). We still defer one macrotask then, so
+   * tabs/accordion/breadcrumbs keep seeing their children.
    */
   connectedCallback() {
     if (!this.hasAttribute('data-rendered')) {
-      // Defer rendering to next microtask to ensure all child elements are parsed
-      // This is especially important for components with child custom elements
-      // Use setTimeout instead of Promise to ensure parsing is complete
-      setTimeout(() => {
-        // Check if still connected (not removed during delay)
-        if (this.isConnected && !this.hasAttribute('data-rendered')) {
-          this.beforeRender();
-          this.render();
-          this.afterRender();
-          this.attachEventListeners();
-          this.setAttribute('data-rendered', 'true');
-          this._rendered = true;
-        }
-      }, 0);
+      if (this._shouldDeferInitialRender()) {
+        setTimeout(() => {
+          if (this.isConnected && !this.hasAttribute('data-rendered')) {
+            this._completeInitialRender();
+          }
+        }, 0);
+      } else {
+        this._completeInitialRender();
+      }
     } else {
       // Re-attach event listeners if component is moved in DOM
       this.attachEventListeners();
+      this._settleRendered();
+    }
+  }
+
+  /**
+   * True only while the HTML parser is still building this element's children.
+   * @returns {boolean}
+   */
+  _shouldDeferInitialRender() {
+    if (this.childNodes.length > 0) return false;
+    if (typeof document === 'undefined') return false;
+    return document.readyState === 'loading';
+  }
+
+  /**
+   * Run the first render and mark the element ready.
+   */
+  _completeInitialRender() {
+    this.beforeRender();
+    this.render();
+    this.afterRender();
+    this.attachEventListeners();
+    this.setAttribute('data-rendered', 'true');
+    this._rendered = true;
+    this._settleRendered();
+    this.emit('dry:rendered', {});
+  }
+
+  /**
+   * Resolve the `rendered` promise (idempotent).
+   */
+  _settleRendered() {
+    if (this._resolveRendered) {
+      this._resolveRendered(this);
+      this._resolveRendered = null;
     }
   }
 

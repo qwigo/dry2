@@ -111,29 +111,51 @@ dry-dropdown {
   display: inline-block;
   position: relative;
   vertical-align: middle;
+  --dry-dropdown-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+  --dry-dropdown-item-padding: 0.5rem 0.75rem;
 }
 dry-dropdown [slot="menu"] {
   box-sizing: border-box;
   min-width: var(--dry-dropdown-min-width, ${DROPDOWN_MIN_WIDTH});
   margin: 0;
   padding: 0.25rem 0;
-  background: var(--stem-color-bg-surface, #ffffff);
-  color: var(--stem-color-text-base, #1f2937);
-  border: 1px solid var(--stem-color-border-base, #d1d5db);
+  background: var(--dry-dropdown-bg, var(--stem-color-bg-surface, #ffffff));
+  color: var(--dry-dropdown-fg, var(--stem-color-text-base, #1f2937));
+  border: 1px solid var(--dry-dropdown-border, var(--stem-color-border-base, #d1d5db));
   border-radius: var(--stem-border-radius-md, 0.5rem);
-  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.08);
+  box-shadow: var(--dry-dropdown-shadow);
+}
+@media (prefers-color-scheme: dark) {
+  dry-dropdown [slot="menu"] {
+    background: var(--dry-dropdown-bg, var(--stem-color-bg-surface, #111827));
+    color: var(--dry-dropdown-fg, var(--stem-color-text-base, #f9fafb));
+    border-color: var(--dry-dropdown-border, var(--stem-color-border-base, #4b5563));
+  }
+  dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover {
+    background: var(--stem-color-bg-secondary, #374151);
+  }
+}
+.dark dry-dropdown [slot="menu"],
+:root.dark dry-dropdown [slot="menu"],
+html.dark dry-dropdown [slot="menu"] {
+  background: var(--dry-dropdown-bg, var(--stem-color-bg-surface, #111827));
+  color: var(--dry-dropdown-fg, var(--stem-color-text-base, #f9fafb));
+  border-color: var(--dry-dropdown-border, var(--stem-color-border-base, #4b5563));
+}
+.dark dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover,
+:root.dark dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover,
+html.dark dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover {
+  background: var(--stem-color-bg-secondary, #374151);
 }
 dry-dropdown [slot="menu"][hidden] {
   display: none !important;
 }
-dry-dropdown [slot="menu"] a,
-dry-dropdown [slot="menu"] button,
-dry-dropdown [slot="menu"] [role="menuitem"] {
+dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]) {
   display: block;
   width: 100%;
   box-sizing: border-box;
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: var(--dry-dropdown-item-padding, 0.5rem 0.75rem);
   border: 0;
   background: transparent;
   color: inherit;
@@ -145,14 +167,10 @@ dry-dropdown [slot="menu"] [role="menuitem"] {
 dry-dropdown [slot="menu"] form {
   margin: 0;
 }
-dry-dropdown [slot="menu"] a:hover,
-dry-dropdown [slot="menu"] button:hover,
-dry-dropdown [slot="menu"] [role="menuitem"]:hover {
+dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):hover {
   background: var(--stem-color-bg-secondary, #f3f4f6);
 }
-dry-dropdown [slot="menu"] a:focus-visible,
-dry-dropdown [slot="menu"] button:focus-visible,
-dry-dropdown [slot="menu"] [role="menuitem"]:focus-visible {
+dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-visible {
   outline: 2px solid var(--stem-color-primary, #3b82f6);
   outline-offset: -2px;
 }
