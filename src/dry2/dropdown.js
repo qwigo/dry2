@@ -536,10 +536,49 @@ dry-dropdown :where([slot="menu"]) :where(a, button, [role="menuitem"]):focus-vi
     window.removeEventListener('resize', this._onReposition);
   }
 
+  /**
+   * Outside click restores the trigger only when the click did not land on
+   * something that can take focus (input, button, link, …). Escape still
+   * always restores.
+   */
+  _outsideClickTargetCanTakeFocus(target) {
+    let node = target;
+    if (node && node.nodeType !== 1) {
+      node = node.parentElement;
+    }
+    while (node && node.nodeType === 1) {
+      if (node === document.body || node === document.documentElement) {
+        return false;
+      }
+      if (this._isFocusableClickTarget(node)) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  _isFocusableClickTarget(el) {
+    if (!el || typeof el.matches !== 'function') return false;
+    if (!el.matches([
+      'a[href]',
+      'button:not([disabled])',
+      'input:not([disabled]):not([type="hidden"])',
+      'select:not([disabled])',
+      'textarea:not([disabled])',
+      '[tabindex]:not([tabindex="-1"])',
+      '[contenteditable]:not([contenteditable="false"])'
+    ].join(', '))) {
+      return false;
+    }
+    return this._isTabbable(el);
+  }
+
   _handleDocumentClick(event) {
     if (!this._isOpen) return;
     if (this.contains(event.target)) return;
-    this.close({ restoreFocus: false });
+    const restore = !this._outsideClickTargetCanTakeFocus(event.target);
+    this.close({ restoreFocus: restore });
   }
 
   _handleDocumentFocusIn(event) {
