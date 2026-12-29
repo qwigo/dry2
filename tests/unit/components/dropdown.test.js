@@ -376,6 +376,41 @@ describe('DryDropdown Component', () => {
       expect(el.isOpen).to.equal(false);
     });
 
+    it('outside click on a focusable input keeps focus there', async() => {
+      const el = await readyDropdown();
+      const trigger = el._trigger();
+      const input = document.createElement('input');
+      input.type = 'search';
+      input.setAttribute('aria-label', 'Search');
+      document.body.insertBefore(input, el);
+
+      el.open({ keyboard: true });
+      expect(el._menu().contains(document.activeElement)).to.equal(true);
+
+      input.focus();
+      mouseClick(input);
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(input);
+      expect(document.activeElement).to.not.equal(trigger);
+    });
+
+    it('outside click on a non-focusable target restores focus to the trigger', async() => {
+      const el = await readyDropdown();
+      const trigger = el._trigger();
+      const decoy = document.createElement('div');
+      decoy.textContent = 'not focusable';
+      document.body.appendChild(decoy);
+
+      el.open({ keyboard: true });
+      expect(el._menu().contains(document.activeElement)).to.equal(true);
+
+      mouseClick(decoy);
+
+      expect(el.isOpen).to.equal(false);
+      expect(document.activeElement).to.equal(trigger);
+    });
+
     it('closes on Escape and returns focus to the trigger', async() => {
       const el = await readyDropdown();
       const trigger = el._trigger();

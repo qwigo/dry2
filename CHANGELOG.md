@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Dropdown:** outside click restores trigger focus only when the click target cannot take focus. Clicking a focusable control (for example a search input) leaves focus there so typing is not stolen. Escape still restores the trigger.
+
 ### Added
 - **Dropdown Component** (`<dry-dropdown>`): Progressive light-DOM action menu for row ⋯ menus. Light DOM so HTMX attributes and nested forms keep working. Fixed placement with 4px gap, `align=end|start`, flip to the side with more room, 8px viewport clamp, optional `bottom-inset-selector`, keyboard vs mouse focus, ARIA, and `dry-dropdown:open` / `dry-dropdown:close` events.
 - **Dropdown theming tokens:** `--dry-dropdown-bg`, `--dry-dropdown-fg`, `--dry-dropdown-border`, `--dry-dropdown-shadow`, `--dry-dropdown-item-padding`.
